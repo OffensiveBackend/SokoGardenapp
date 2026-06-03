@@ -1,0 +1,93 @@
+package com.example.sokogarden
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import org.json.JSONArray
+
+data class Product( // the trait expected of each item fetched from the backend database
+    val product_id: Int,
+    val product_name: String,
+    val product_description: String?,
+    val product_cost: Int,
+    val product_photo: String? // '?' means can be empty
+)
+
+class ProductAdapter(private val productList: List<Product>) :
+    RecyclerView.Adapter<ProductAdapter.ProductViewHolder>() {
+
+// RecyclerView is a ViewGroup, a moder advanced version of "ListView" and "GridView"
+// RecyclerView is a potent and highly advanced item layout technique used to display items in a dynamic list.
+// All items r assumed to have the same generic trait(in our case: product--name/edescription/cost/image), thus the same slot/productView is "recycled" on each item once the item is out of the users view, hence effectively writing less code.
+
+    class ProductViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val txtName: TextView = itemView.findViewById(R.id.product_name)
+        val txtDesc: TextView = itemView.findViewById(R.id.product_description)
+        val txtPrice: TextView = itemView.findViewById(R.id.product_cost)
+        val imgProduct: ImageView = itemView.findViewById(R.id.product_photo)
+        val btnPurchase: TextView = itemView.findViewById(R.id.purchase)
+    }
+
+    //Access the Layout - Single Item
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProductViewHolder {
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.single_item, parent, false)
+        return ProductViewHolder(view)
+    }
+
+    //Access Views in Single Item XML and Bind Data
+    override fun onBindViewHolder(holder: ProductViewHolder, position: Int) {
+        val product = productList[position]
+        holder.txtName.text = product.product_name
+        holder.txtDesc.text = product.product_description ?: "No description"
+        holder.txtPrice.text = "Ksh ${product.product_cost}"
+
+        //Change/Replace modcom2 below to your Python Anywhere username
+        // to get the images u posted to ur backend database
+        val imageUrl = "https://gekara.alwaysdata.net/static/images/${product.product_photo}"
+
+        //Load image using Glide, Load Faster with Glide
+        Glide.with(holder.itemView.context)
+            .load(imageUrl )
+            .placeholder(R.drawable.ic_launcher_background) // Make sure you have a placeholder image
+            .into(holder.imgProduct)
+
+                //Handle Purchase Button Listener
+                holder.btnPurchase.setOnClickListener {
+                    val context = holder.itemView.context
+                    val intent = android.content.Intent(context, PaymentActivity::class.java).apply {
+                        putExtra("product_id", product.product_id)
+                        putExtra("product_name", product.product_name)
+                        putExtra("product_description", product.product_description)
+                        putExtra("product_cost", product.product_cost)
+                        putExtra("product_photo", product.product_photo)
+                    }
+                    context.startActivity(intent)
+                }
+    }
+
+    override fun getItemCount(): Int = productList.size
+   //Return all products Details as a LIST
+    companion object {
+        fun fromJsonArray(jsonArray: JSONArray): List<Product> {
+            val list = mutableListOf<Product>()
+            for (i in 0 until jsonArray.length()) {
+                val obj = jsonArray.getJSONObject(i)
+                list.add(
+                    Product(
+                        product_id = obj.getInt("product_id"),
+                        product_name = obj.getString("product_name"),
+                        product_description = obj.optString("product_description", ""),
+                        product_cost = obj.getInt("product_cost"),
+                        product_photo = obj.optString("product_photo", "")
+                    )
+                )
+            }
+            return list
+        }
+    }
+}

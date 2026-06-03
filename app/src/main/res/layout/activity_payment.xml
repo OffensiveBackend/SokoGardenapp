@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:id="@+id/main"
+    android:orientation="vertical"
+    android:layout_margin="30dp">
+
+    <TextView
+        android:id="@+id/txtProductName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Product Name"
+        android:layout_marginTop="20dp"
+        android:textSize="20sp"
+        android:textStyle="bold"/>
+
+    <TextView
+        android:id="@+id/txtProductCost"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ksh. 0"
+        android:textSize="18sp"
+        android:textColor="#FF5722"
+        android:layout_marginTop="8dp"/>
+
+    <EditText
+        android:id="@+id/phone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Enter phone 254XXXXXXXXX"
+        android:textSize="18sp"
+        android:textColorHint="#1E1c1b"
+        android:layout_marginTop="8dp"/>
+
+    <Button
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="Pay Now"
+        android:backgroundTint="#000000"
+        android:id="@+id/pay"/>
+
+</LinearLayout>
